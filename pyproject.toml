@@ -1,0 +1,45 @@
+[project]
+name = "ignite-platform"
+version = "0.1.0"
+description = "Cloud and Local agents for vetting and monitoring Windows applications"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "psutil>=5.9",
+    "httpx>=0.25",
+]
+
+[project.optional-dependencies]
+cloud = [
+    "fastapi>=0.104",
+    "uvicorn[standard]>=0.24",
+    "python-multipart>=0.0.6",
+    "docker>=7.0",
+    "aiosqlite>=0.19",
+]
+local = [
+    "pywin32>=306",
+    "pywintrace>=0.2.0",
+]
+gpu = [
+    "pynvml>=11.5",
+]
+dev = [
+    "pytest>=7.4",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.1",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[tool.setuptools.packages.find]
+include = ["ignite*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

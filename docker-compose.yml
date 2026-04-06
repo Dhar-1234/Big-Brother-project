@@ -1,0 +1,30 @@
+# Ignite Platform — Docker Compose for Cloud Agent
+# Run on a Windows Docker host with Windows containers enabled
+
+version: "3.8"
+
+services:
+  cloud-agent:
+    build:
+      context: .
+      dockerfile: ignite/cloud/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount Docker named pipe for managing sandbox containers (Docker-in-Docker)
+      - type: npipe
+        source: \\.\pipe\docker_engine
+        target: \\.\pipe\docker_engine
+      # Persistent storage for staging and results
+      - exe-staging:C:\ignite\staging
+      - results-data:C:\ignite\data
+    environment:
+      - IGNITE_BACKEND_URL=${BACKEND_URL:-http://localhost:8000}
+      - IGNITE_API_KEY=${API_KEY:-dev-key}
+      - IGNITE_SANDBOX_IMAGE=ignite-sandbox:latest
+      - IGNITE_SANDBOX_TIMEOUT=300
+    restart: unless-stopped
+
+volumes:
+  exe-staging:
+  results-data:

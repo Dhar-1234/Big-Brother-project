@@ -1,0 +1,22 @@
+# Ignite Sandbox — isolated Windows container for running uploaded .exe files
+# This container is created/destroyed per test by the Cloud Agent
+
+FROM mcr.microsoft.com/windows/servercore:ltsc2022
+
+SHELL ["powershell", "-Command"]
+
+# Install Python (for running the metrics collector inside the sandbox)
+RUN Invoke-WebRequest -Uri https://www.python.org/ftp/python/3.13.2/python-3.13.2-amd64.exe -OutFile python-installer.exe ; \
+    Start-Process python-installer.exe -Args '/quiet InstallAllUsers=1 PrependPath=1' -Wait ; \
+    Remove-Item python-installer.exe
+
+# Install psutil for metrics collection inside the sandbox
+RUN pip install --no-cache-dir psutil
+
+# Create sandbox working directory
+RUN New-Item -ItemType Directory -Path C:\sandbox -Force
+
+WORKDIR C:\sandbox
+
+# Keep the container running so the Cloud Agent can exec into it
+CMD ["cmd", "/k"]
